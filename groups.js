@@ -440,15 +440,7 @@ btnToggleLevels.addEventListener('click', () => {
 
 // PRINT - Optimized popup with A4 layout in 2 columns (compact for single page)
 btnPrintGroups.addEventListener('click', () => {
-    let quote = document.getElementById('printQuote')?.value?.trim() || '';
-    if (!quote) {
-        const entered = prompt("Ajouter une courte citation ou un mot en haut de page pour l'impression (laisser vide sinon) :", "");
-        if (entered !== null && entered.trim() !== '') {
-            quote = entered.trim();
-            const quoteInput = document.getElementById('printQuote');
-            if (quoteInput) quoteInput.value = quote;
-        }
-    }
+    const isThreeGroups = generatedGroups.length === 3;
 
     // Create HTML content for print
     let printHTML = `
@@ -474,19 +466,6 @@ btnPrintGroups.addEventListener('click', () => {
                     .group-card { break-inside: avoid; page-break-inside: avoid; } 
                 }
                 
-                .print-header {
-                    text-align: center;
-                    margin-bottom: 8px;
-                    padding-bottom: 6px;
-                    border-bottom: 1px solid #ddd;
-                }
-                .print-quote {
-                    font-size: 13.5px;
-                    font-style: italic;
-                    color: #2c3e50;
-                    font-family: Georgia, serif;
-                }
-
                 .print-container { 
                     display: grid; 
                     grid-template-columns: 1fr 1fr; 
@@ -500,6 +479,9 @@ btnPrintGroups.addEventListener('click', () => {
                     background: #fafafa; 
                     border-radius: 4px; 
                 }
+                .group-card.full-width {
+                    grid-column: span 2;
+                }
                 .group-header { 
                     display: flex; 
                     justify-content: space-between; 
@@ -512,6 +494,11 @@ btnPrintGroups.addEventListener('click', () => {
                 .group-count { font-size: 12px; color: #555; font-weight: bold; }
                 
                 .player-list { display: flex; flex-direction: column; gap: 2.5px; }
+                .group-card.full-width .player-list {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 2.5px 8px;
+                }
                 .player-item { 
                     font-size: 13.5px; 
                     padding: 2.5px 6px; 
@@ -528,18 +515,14 @@ btnPrintGroups.addEventListener('click', () => {
             </style>
         </head>
         <body>
-            ${quote ? `
-            <div class="print-header">
-                <div class="print-quote">« ${quote.replace(/^«\s*|\s*»$/g, '')} »</div>
-            </div>` : ''}
-
             <div class="print-container">
     `;
     
     // Add groups to HTML
     generatedGroups.forEach((group, i) => {
+        const isThirdOfThree = isThreeGroups && i === 2;
         printHTML += `
-            <div class="group-card">
+            <div class="group-card${isThirdOfThree ? ' full-width' : ''}">
                 <div class="group-header">
                     <div class="group-title">Groupe ${i + 1}</div>
                     <div class="group-count">${group.players.length} joueurs</div>
